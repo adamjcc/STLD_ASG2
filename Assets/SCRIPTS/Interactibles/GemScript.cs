@@ -79,9 +79,35 @@ public class GemScript : MonoBehaviour, IInteractible
 
         SetVisualsAndCollidersEnabled(false);
         InventoryManager.instance.AddItem(energyCellName);
-        UIManager.instance.SetPromptText(true, $"Collected {GetDisplayName(energyCellName)}.");
+        UIManager.instance.SetPromptText(true, GetCollectionStoryMessage(), 5f);
 
         StartCoroutine(DelaySequence());
+    }
+
+    /// <summary>
+    /// Gets story feedback based on how many energy cells the player has collected.
+    /// </summary>
+    /// <returns>Temporary story prompt for this pickup.</returns>
+    private string GetCollectionStoryMessage()
+    {
+        int collectedCount = InventoryManager.instance.GetEnergyCellCount();
+
+        if (collectedCount >= 3)
+        {
+            return "I found all 3 energy cells!\nTime to go home, and looks like a bridge appeared near the coast.";
+        }
+
+        if (collectedCount == 2)
+        {
+            return "Second energy cell secured.\nOnly 1 more left. I wonder what is waiting up ahead...";
+        }
+
+        if (collectedCount == 1)
+        {
+            return "Wow, I found the first energy cell!\n2 more to go before I can leave this planet.";
+        }
+
+        return $"Collected {GetDisplayName(energyCellName)}.";
     }
 
     /// <summary>

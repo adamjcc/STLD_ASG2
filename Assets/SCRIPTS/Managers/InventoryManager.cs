@@ -95,7 +95,6 @@ public class InventoryManager : MonoBehaviour
         if (IsEnergyCell(itemName) && HasAllEnergyCells())
         {
             AllEnergyCellsCollected?.Invoke();
-            UIManager.instance.SetPromptText(true, "All energy cells collected. The bridge has appeared.");
         }
     }
 

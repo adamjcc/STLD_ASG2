@@ -213,7 +213,8 @@ public class UIManager : MonoBehaviour
     /// </summary>
     /// <param name="isVisible">Whether the prompt should be visible.</param>
     /// <param name="promptMessage">Message to show when visible.</param>
-    public void SetPromptText(bool isVisible, string promptMessage = "")
+    /// <param name="promptDuration">Custom duration before hiding, or a negative value to use the default.</param>
+    public void SetPromptText(bool isVisible, string promptMessage = "", float promptDuration = -1f)
     {
         if (PromptText == null)
         {
@@ -229,9 +230,11 @@ public class UIManager : MonoBehaviour
         PromptText.enabled = isVisible;
         PromptText.text = promptMessage;
 
-        if (isVisible && string.IsNullOrWhiteSpace(promptMessage) == false && defaultPromptDuration > 0f)
+        float duration = promptDuration >= 0f ? promptDuration : defaultPromptDuration;
+
+        if (isVisible && string.IsNullOrWhiteSpace(promptMessage) == false && duration > 0f)
         {
-            promptHideCoroutine = StartCoroutine(HidePromptAfterDelay(defaultPromptDuration));
+            promptHideCoroutine = StartCoroutine(HidePromptAfterDelay(duration));
         }
     }
 

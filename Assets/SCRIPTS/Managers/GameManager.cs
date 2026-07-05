@@ -63,6 +63,11 @@ public class GameManager : MonoBehaviour
     [SerializeField] private float howToPlayInputDelay = 0.25f;
 
     /// <summary>
+    /// How long the first mission message stays on screen after pressing Play.
+    /// </summary>
+    [SerializeField] private float startMissionPromptDuration = 6f;
+
+    /// <summary>
     /// Time when the win screen became active.
     /// </summary>
     private float winShownTime = 0f;
@@ -149,6 +154,7 @@ public class GameManager : MonoBehaviour
         SetMenuInputState(false);
 
         UIManager.instance.ShowGameplayUI();
+        UIManager.instance.SetPromptText(true, "Oh no, my ship has crashed.\nI need to find 3 lost energy orbs so I can leave this planet.", startMissionPromptDuration);
     }
 
     /// <summary>
@@ -335,6 +341,29 @@ public class GameManager : MonoBehaviour
         {
             starterAssetsInputs = FindFirstObjectByType<StarterAssetsInputs>();
         }
+
+        AddMissingMessageTriggerScripts();
+    }
+
+    /// <summary>
+    /// Adds message trigger scripts to named scene trigger objects if they do not already have one.
+    /// </summary>
+    private void AddMissingMessageTriggerScripts()
+    {
+        foreach (GameObject sceneObject in Resources.FindObjectsOfTypeAll<GameObject>())
+        {
+            if (sceneObject.scene.IsValid() == false || sceneObject.name.StartsWith("MessageTrigger_") == false)
+            {
+                continue;
+            }
+
+            if (sceneObject.GetComponent<Collider>() == null || sceneObject.GetComponent<MessageTriggerScript>() != null)
+            {
+                continue;
+            }
+
+            sceneObject.AddComponent<MessageTriggerScript>();
+        }
     }
 
     /// <summary>
@@ -404,9 +433,12 @@ public class GameManager : MonoBehaviour
         }
 
 #if ENABLE_INPUT_SYSTEM
-        return Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame;
+        bool keyboardPressed = Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame;
+        bool leftMousePressed = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+
+        return keyboardPressed || leftMousePressed;
 #else
-        return Input.anyKeyDown;
+        return Input.anyKeyDown || Input.GetMouseButtonDown(0);
 #endif
     }
 }
